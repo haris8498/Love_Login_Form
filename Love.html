@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Romantic Login - Neon Heart</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c0c2e 0%, #1a0b2e 50%, #2d0b2e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Floating hearts animation */
+        .hearts-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .heart {
+            position: absolute;
+            color: #ff4d8d;
+            font-size: 20px;
+            opacity: 0.7;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Main heart button */
+        .main-heart {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 120px;
+            color: #ff4d8d;
+            cursor: pointer;
+            z-index: 10;
+            text-shadow: 0 0 20px rgba(255, 77, 141, 0.8),
+                         0 0 40px rgba(255, 77, 141, 0.6),
+                         0 0 60px rgba(255, 77, 141, 0.4);
+            transition: all 0.5s ease;
+            animation: pulse 2s infinite;
+        }
+        
+        .main-heart:hover {
+            transform: translate(-50%, -50%) scale(1.2);
+            text-shadow: 0 0 30px rgba(255, 77, 141, 1),
+                         0 0 60px rgba(255, 77, 141, 0.8),
+                         0 0 90px rgba(255, 77, 141, 0.6);
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+        
+        .click-text {
+            position: absolute;
+            top: 60%;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff9ec0;
+            font-size: 18px;
+            text-align: center;
+            margin-top: 20px;
+            opacity: 0.8;
+            animation: fadeInOut 3s infinite;
+        }
+        
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        
+        /* Login form container */
+        .login-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(12, 12, 46, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+        
+        .login-container.active {
+            display: flex;
+            animation: fadeIn 0.5s forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Main container */
+        .container {
+            width: 90%;
+            max-width: 900px;
+            display: flex;
+            background: rgba(20, 10, 40, 0.85);
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(255, 77, 141, 0.4);
+            border: 2px solid rgba(255, 77, 141, 0.3);
+            position: relative;
+        }
+        
+        /* Close button */
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 77, 141, 0.2);
+            border: 2px solid rgba(255, 77, 141, 0.5);
+            color: #ff9ec0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 101;
+            transition: all 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            background: rgba(255, 77, 141, 0.4);
+            transform: rotate(90deg);
+        }
+        
+        /* Quote section */
+        .quote-section {
+            flex: 1;
+            padding: 50px 40px;
+            background: linear-gradient(135deg, rgba(255, 77, 141, 0.1), rgba(255, 77, 141, 0.05));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .quote-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.05"><path fill="%23ff4d8d" d="M50,30 Q70,20 80,40 Q90,60 70,70 Q50,80 30,70 Q10,60 20,40 Q30,20 50,30 Z"/></svg>');
+            background-size: 100px;
+            z-index: 0;
+        }
+        
+        .quote-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .quote-icon {
+            font-size: 60px;
+            color: #ff4d8d;
+            margin-bottom: 30px;
+            text-shadow: 0 0 15px rgba(255, 77, 141, 0.7);
+        }
+        
+        .quote-text {
+            font-size: 28px;
+            font-style: italic;
+            line-height: 1.4;
+            margin-bottom: 30px;
+            color: #ffd6e7;
+            text-shadow: 0 0 10px rgba(255, 77, 141, 0.5);
+        }
+        
+        .quote-author {
+            font-size: 18px;
+            color: #ff9ec0;
+            text-align: right;
+            font-weight: 600;
+        }
+        
+        /* Login form */
+        .login-form-section {
+            flex: 1;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .form-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .form-header h2 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff4d8d, #ff9ec0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(255, 77, 141, 0.5);
+        }
+        
+        .form-header p {
+            font-size: 1rem;
+            color: #ffb8d9;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ff9ec0;
+            font-weight: 500;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ff4d8d;
+            font-size: 18px;
+            text-shadow: 0 0 5px rgba(255, 77, 141, 0.7);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px 15px 15px 50px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 77, 141, 0.3);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #ff4d8d;
+            box-shadow: 0 0 20px rgba(255, 77, 141, 0.6);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        /* Remember me and forgot password */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        
+        .remember-me {
+            display: flex;
+            align-items: center;
+        }
+        
+        .remember-me input {
+            margin-right: 8px;
+            accent-color: #ff4d8d;
+        }
+        
+        .forgot-password {
+            color: #ff9ec0;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .forgot-password:hover {
+            color: #ff4d8d;
+            text-decoration: underline;
+            text-shadow: 0 0 5px rgba(255, 77, 141, 0.7);
+        }
+        
+        /* Submit button */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(90deg, #ff4d8d, #ff2e74);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 20px rgba(255, 46, 116, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .submit-btn:hover {
+            background: linear-gradient(90deg, #ff2e74, #ff4d8d);
+            box-shadow: 0 5px 25px rgba(255, 46, 116, 0.7);
+            transform: translateY(-3px);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .submit-btn i {
+            margin-right: 10px;
+        }
+        
+        /* Signup link */
+        .signup-link {
+            text-align: center;
+            margin-top: 25px;
+            color: #ffb8d9;
+        }
+        
+        .signup-link a {
+            color: #ff4d8d;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 5px;
+            transition: all 0.3s;
+        }
+        
+        .signup-link a:hover {
+            color: #ff9ec0;
+            text-decoration: underline;
+            text-shadow: 0 0 5px rgba(255, 77, 141, 0.7);
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            color: #c792ea;
+        }
+        
+        /* Romantic message */
+        .romantic-message {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 77, 141, 0.2);
+            padding: 10px 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ff4d8d;
+            font-size: 14px;
+            max-width: 300px;
+            display: none;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 77, 141, 0.3);
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                max-width: 500px;
+                margin: 20px;
+            }
+            
+            .quote-section {
+                padding: 30px;
+            }
+            
+            .quote-text {
+                font-size: 22px;
+            }
+            
+            .main-heart {
+                font-size: 90px;
+            }
+            
+            .click-text {
+                font-size: 16px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .quote-section, .login-form-section {
+                padding: 25px;
+            }
+            
+            .form-header h2 {
+                font-size: 1.8rem;
+            }
+            
+            .quote-text {
+                font-size: 18px;
+            }
+            
+            .main-heart {
+                font-size: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating hearts -->
+    <div class="hearts-container" id="heartsContainer"></div>
+    
+    <!-- Main heart button -->
+    <div class="main-heart" id="mainHeart">
+        <i class="fas fa-heart"></i>
+    </div>
+    <div class="click-text" id="clickText">Click the heart to login with love ❤</div>
+    
+    <!-- Login form container -->
+    <div class="login-container" id="loginContainer">
+        <div class="close-btn" id="closeBtn">
+            <i class="fas fa-times"></i>
+        </div>
+        
+        <div class="container">
+            <!-- Quote section -->
+            <div class="quote-section">
+                <div class="quote-content">
+                    <div class="quote-icon">
+                        <i class="fas fa-quote-left"></i>
+                    </div>
+                    <p class="quote-text" id="quoteText"></p>
+                    <p class="quote-author" id="quoteAuthor"></p>
+                </div>
+            </div>
+            
+            <!-- Login form section -->
+            <div class="login-form-section">
+                <div class="form-header">
+                    <h2><i class="fas fa-heart"></i> Romantic Login</h2>
+                    <p>Welcome to our romantic corner</p>
+                </div>
+                
+                <form class="login-form" id="loginForm">
+                    <div class="form-group">
+                        <label for="username"><i class="fas fa-user"></i> Username or Email</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="text" id="username" class="form-control" placeholder="Enter your username or email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> Password</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-key"></i>
+                            <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-options">
+                        <div class="remember-me">
+                            <input type="checkbox" id="remember">
+                            <label for="remember">Remember me</label>
+                        </div>
+                        <a href="#" class="forgot-password">Forgot Password?</a>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-heart"></i> Login with Love
+                    </button>
+                    
+                    <div class="signup-link">
+                        Don't have an account? <a href="#">Sign up here</a>
+                    </div>
+                </form>
+                
+                <div class="footer">
+                    <p>Made with <i class="fas fa-heart" style="color: #ff4d8d;"></i> for romantic souls</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Romantic message -->
+    <div class="romantic-message" id="romanticMessage"></div>
+    
+    <script>
+        // Romantic quotes array
+        const romanticQuotes = [
+            {
+                text: "Love is composed of a single soul inhabiting two bodies.",
+                author: "Aristotle"
+            },
+            {
+                text: "The best thing to hold onto in life is each other.",
+                author: "Audrey Hepburn"
+            },
+            {
+                text: "I have waited for this opportunity for more than half a century, to repeat to you once again my vow of eternal fidelity and everlasting love.",
+                author: "Gabriel García Márquez"
+            },
+            {
+                text: "You know you're in love when you can't fall asleep because reality is finally better than your dreams.",
+                author: "Dr. Seuss"
+            },
+            {
+                text: "Love is not about how many days, months, or years you have been together. Love is about how much you love each other every single day.",
+                author: "Unknown"
+            },
+            {
+                text: "I saw that you were perfect, and so I loved you. Then I saw that you were not perfect and I loved you even more.",
+                author: "Angelita Lim"
+            },
+            {
+                text: "To love and be loved is to feel the sun from both sides.",
+                author: "David Viscott"
+            },
+            {
+                text: "In all the world, there is no heart for me like yours. In all the world, there is no love for you like mine.",
+                author: "Maya Angelou"
+            },
+            {
+                text: "If I had a flower for every time I thought of you... I could walk through my garden forever.",
+                author: "Alfred Tennyson"
+            },
+            {
+                text: "Love is when the other person's happiness is more important than your own.",
+                author: "H. Jackson Brown Jr."
+            }
+        ];
+        
+        // Create floating hearts
+        function createHearts() {
+            const heartsContainer = document.getElementById('heartsContainer');
+            const heartCount = 20;
+            
+            for (let i = 0; i < heartCount; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '❤';
+                
+                // Random position and animation delay
+                const left = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = 15 + Math.random() * 10;
+                
+                heart.style.left = `${left}%`;
+                heart.style.animationDelay = `${delay}s`;
+                heart.style.animationDuration = `${duration}s`;
+                
+                // Random size
+                const size = 15 + Math.random() * 15;
+                heart.style.fontSize = `${size}px`;
+                
+                // Random color variation
+                const colors = ['#ff4d8d', '#ff9ec0', '#ff2e74', '#ff80ab'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                heart.style.color = color;
+                
+                heartsContainer.appendChild(heart);
+            }
+        }
+        
+        // Display random quote
+        function displayRandomQuote() {
+            const randomIndex = Math.floor(Math.random() * romanticQuotes.length);
+            const quote = romanticQuotes[randomIndex];
+            
+            document.getElementById('quoteText').textContent = `"${quote.text}"`;
+            document.getElementById('quoteAuthor').textContent = `- ${quote.author}`;
+        }
+        
+        // Show romantic message
+        function showRomanticMessage(message) {
+            const messageElement = document.getElementById('romanticMessage');
+            messageElement.textContent = message;
+            messageElement.style.display = 'block';
+            
+            // Hide after 5 seconds
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Handle form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Simple validation
+            if (username.trim() === '' || password.trim() === '') {
+                showRomanticMessage('Please fill in all fields with love ❤');
+                return;
+            }
+            
+            // Show success message
+            const successMessages = [
+                `Welcome back, ${username}! Love is in the air ❤`,
+                `Login successful! Your heart has found its home, ${username}.`,
+                `Love connection established! Welcome, ${username}.`,
+                `The universe brought you here today, ${username}. Welcome to our romantic corner!`
+            ];
+            
+            const randomMessage = successMessages[Math.floor(Math.random() * successMessages.length)];
+            showRomanticMessage(randomMessage);
+            
+            // In a real application, you would send the data to a server here
+            console.log('Login attempt with:', {username, password});
+            
+            // Reset form after a delay (for demo purposes)
+            setTimeout(() => {
+                this.reset();
+                // Hide login form after successful login
+                document.getElementById('loginContainer').classList.remove('active');
+            }, 2000);
+        });
+        
+        // Forgot password link
+        document.querySelector('.forgot-password').addEventListener('click', function(e) {
+            e.preventDefault();
+            showRomanticMessage("Don't worry! We'll help you recover your password with love ❤");
+        });
+        
+        // Show login form when heart is clicked
+        document.getElementById('mainHeart').addEventListener('click', function() {
+            document.getElementById('loginContainer').classList.add('active');
+            displayRandomQuote();
+            showRomanticMessage("Welcome to our romantic corner! Feel the love in the air ❤");
+        });
+        
+        // Close login form
+        document.getElementById('closeBtn').addEventListener('click', function() {
+            document.getElementById('loginContainer').classList.remove('active');
+            showRomanticMessage("Your heart is always welcome here ❤");
+        });
+        
+        // Close form when clicking outside (but not on the form itself)
+        document.getElementById('loginContainer').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+                showRomanticMessage("Your heart is always welcome here ❤");
+            }
+        });
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            createHearts();
+            displayRandomQuote();
+            
+            // Change quote every 15 seconds
+            setInterval(displayRandomQuote, 15000);
+            
+            // Add click text animation
+            const clickText = document.getElementById('clickText');
+            setInterval(() => {
+                clickText.style.animation = 'none';
+                setTimeout(() => {
+                    clickText.style.animation = 'fadeInOut 3s infinite';
+                }, 10);
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
